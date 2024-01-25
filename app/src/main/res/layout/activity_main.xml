@@ -11,42 +11,50 @@
         android:id="@+id/Greeting"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="74dp"
         android:layout_marginTop="55dp"
-        android:layout_marginBottom="18dp"
+        android:layout_marginBottom="46dp"
         android:text="@string/Greeting"
         android:textSize="34sp"
-        app:layout_constraintBottom_toTopOf="@+id/gbp"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/spinner"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
 
     <TextView
         android:id="@+id/gbp"
-        android:layout_width="89dp"
+        android:layout_width="114dp"
         android:layout_height="0dp"
         android:layout_marginBottom="7dp"
         android:text="@string/gbp"
-        app:layout_constraintBottom_toTopOf="@+id/eur"
+        app:layout_constraintBottom_toTopOf="@+id/convert"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/Greeting" />
-
+        app:layout_constraintTop_toBottomOf="@+id/spinner" />
 
     <TextView
-        android:id="@+id/eur"
-        android:layout_width="86dp"
+        android:id="@+id/convert"
+        android:layout_width="110dp"
         android:layout_height="0dp"
-        android:layout_marginBottom="551dp"
-        android:text="@string/eur1"
+        android:layout_marginBottom="279dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/gbp" /><![CDATA[
+        app:layout_constraintTop_toBottomOf="@+id/gbp"
+        tools:ignore="TextSizeCheck" />
 
-
-
-
+    <Spinner
+        android:id="@+id/spinner"
+        android:layout_width="336dp"
+        android:layout_height="86dp"
+        android:layout_marginStart="51dp"
+        android:layout_marginEnd="51dp"
+        android:layout_marginBottom="167dp"
+        app:layout_constraintBottom_toTopOf="@+id/gbp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/Greeting" /><![CDATA[
 
 
     "

@@ -2,6 +2,11 @@ package com.example.co5225
 
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Spinner
+import android.widget.Toast
 import com.example.co5225.databinding.ActivityMainBinding
 import org.json.JSONObject
 import java.io.IOException
@@ -12,12 +17,42 @@ import javax.net.ssl.HttpsURLConnection
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var spinner: Spinner
+    var userchoice = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
+        //https://www.geeksforgeeks.org/spinner-in-kotlin/
+        val languages = resources.getStringArray(R.array.countries)
+        spinner = findViewById(R.id.spinner)
+        if (spinner != null) {
+            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, languages)
+            spinner.adapter = adapter
+
+            spinner.onItemSelectedListener = object :
+            AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>,
+                    view: View, position: Int, id: Long
+                ) {
+                     val s = Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.selected_item) + " " +
+                                "" + languages[position], Toast.LENGTH_SHORT
+                    )
+                    s.show()
+                    val ss = s.toString()
+                    val countries = Countries()
+                    userchoice  = countries.countryChecker(ss)
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>) {
+                }
+            }
+        }
 
        fetchData("https://api.frankfurter.app/latest?base=GBP&amount=1")
     }
@@ -26,7 +61,7 @@ class MainActivity : AppCompatActivity() {
         val thread = Thread {
             try {
                 val url = URL(urlString)
-                val connection: HttpsURLConnection = url.openConnection() as HttpsURLConnection;
+                val connection: HttpsURLConnection = url.openConnection() as HttpsURLConnection
                 connection.connectTimeout = 10000
                 connection.readTimeout = 10000
                 connection.requestMethod = "GET"
@@ -60,10 +95,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateTextView(rates: JSONObject, amount: Double, baseCurrency: String) {
         runOnUiThread {
-            binding.eur.text = String.format("EUR: %.2f", rates.getDouble("EUR"))
+
+            binding.convert.text = String.format("EUR: %.2f", rates.getDouble(userchoice))
             binding.gbp.text = String.format("%s: %.2f", baseCurrency, amount)
 
         }
     }
+
+
 
 }
