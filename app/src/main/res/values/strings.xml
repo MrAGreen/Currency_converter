@@ -1,8 +1,9 @@
 <resources>
     <string name="app_name">CO5225</string>
     <string name="Greeting">Pick a Country</string>
-    <string name="press_me">search</string>
-    <string name="textview">TextView</string>
+    <string name="gbp">GBP:</string>
+    <string name="eur">EUR</string>
+    <string name="eur1">EUR:</string>
 
     <string-array name="countries">Countries</string-array>
 

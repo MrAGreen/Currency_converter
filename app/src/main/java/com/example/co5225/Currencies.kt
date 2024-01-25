@@ -10,7 +10,6 @@ class Currencies(
     var CZK : Double,
     var DKK : Double,
     var EUR : Double,
-    var GBP : Double,
     var HKD : Double,
     var HRK : Double,
     var HUF : Double,

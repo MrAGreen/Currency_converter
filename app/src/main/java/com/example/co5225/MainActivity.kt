@@ -1,62 +1,69 @@
 package com.example.co5225
 
-import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import androidx.annotation.RequiresApi
 import com.example.co5225.databinding.ActivityMainBinding
-import com.google.gson.Gson
-import java.io.InputStreamReader
+import org.json.JSONObject
+import java.io.IOException
 import java.net.URL
+import java.util.Scanner
 import javax.net.ssl.HttpsURLConnection
 
 class MainActivity : AppCompatActivity() {
 
-
     private lateinit var binding: ActivityMainBinding
-    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
 
-        getApi().start()
-
+       fetchData("https://api.frankfurter.app/latest?base=GBP&amount=1")
     }
 
-    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private fun getApi(): Thread
-    {
-        return Thread {
-            val url = URL("https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_PixaO5xwyHeurJO6KnAHsbdk1jSmMr99KRPje2tr")
-            val connection = url.openConnection() as HttpsURLConnection
+    private fun fetchData(urlString: String) {
+        val thread = Thread {
+            try {
+                val url = URL(urlString)
+                val connection: HttpsURLConnection = url.openConnection() as HttpsURLConnection;
+                connection.connectTimeout = 10000
+                connection.readTimeout = 10000
+                connection.requestMethod = "GET"
+                connection.connect()
 
-            if(connection.responseCode == 200)
-            {
-                val inputSystem = connection.inputStream
-                val inputStreamReader = InputStreamReader(inputSystem, "UTF-8")
-                val api = Gson().fromJson(inputStreamReader, ApiCall::class.java)
-                updateUI(api)
-                inputStreamReader.close()
-                inputSystem.close()
-            }
-            else
-            {
-
-            }
-        }
-    }
-
-    private fun updateUI(api: ApiCall)
-    {
-        runOnUiThread{
-            kotlin.run{
-                binding.DefaultCurrency.text = String.format("${api.defaultCurrency}: %.2f", api.currency.USD)
+                val responseCode = connection.responseCode
+                if (responseCode == HttpsURLConnection.HTTP_OK) {
+                    val scanner = Scanner(connection.inputStream).useDelimiter("\\A")
+                    val jsonString = if (scanner.hasNext()) scanner.next() else ""
+                    val data = JSONObject(jsonString)
+                    val rates = data.getJSONObject("rates")
+                    val amount = data.getDouble("amount")
+                    val baseCurrency = data.getString("base")
+                    updateTextView(rates, amount, baseCurrency)
+                } else {
+                    updateTextView("the server returned an error: $responseCode - Adam")
+                }
+            } catch (e: IOException) {
+                updateTextView("An error occurred retrieving data from the server - Adam")
             }
         }
+        thread.start()
     }
 
+    private fun updateTextView(apiRequest: String) {
 
+    }
+
+    // make it so that when the user chooses the country they are from, the base currency will change the api to that country.
+    // make it so that the users country of travel updates the text box to have that currency. Will need a map of country+currency potentially.
+
+    private fun updateTextView(rates: JSONObject, amount: Double, baseCurrency: String) {
+        runOnUiThread {
+            binding.eur.text = String.format("EUR: %.2f", rates.getDouble("EUR"))
+            binding.gbp.text = String.format("%s: %.2f", baseCurrency, amount)
+
+        }
+    }
 
 }
