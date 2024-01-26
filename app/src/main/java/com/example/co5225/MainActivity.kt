@@ -38,15 +38,16 @@ class MainActivity : AppCompatActivity() {
                     parent: AdapterView<*>,
                     view: View, position: Int, id: Long
                 ) {
-                     val s = Toast.makeText(
+                     Toast.makeText(
                         this@MainActivity,
                         getString(R.string.selected_item) + " " +
                                 "" + languages[position], Toast.LENGTH_SHORT
-                    )
-                    s.show()
-                    val ss = s.toString()
+                    ).show()
+
+                    var s = getString(R.string.selected_item)
                     val countries = Countries()
-                    userchoice  = countries.countryChecker(ss)
+                    userchoice  = countries.countryChecker(s)
+                    println(userchoice)
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>) {
@@ -96,7 +97,11 @@ class MainActivity : AppCompatActivity() {
     private fun updateTextView(rates: JSONObject, amount: Double, baseCurrency: String) {
         runOnUiThread {
 
-            binding.convert.text = String.format("EUR: %.2f", rates.getDouble(userchoice))
+
+/*
+            binding.convert.text = String.format("$userchoice %.2f", rates.getDouble(userchoice))
+*/
+            binding.convert.text = userchoice
             binding.gbp.text = String.format("%s: %.2f", baseCurrency, amount)
 
         }
