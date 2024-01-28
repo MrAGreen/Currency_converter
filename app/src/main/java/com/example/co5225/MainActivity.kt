@@ -98,6 +98,7 @@ class MainActivity : AppCompatActivity() {
             binding.convert.text = String.format("%s: %.2f" , userChoice, rates.getDouble("USD"))
 /*
             binding.convert.text = String.format("USD: %.2f", rates.getDouble("USD"))
+
 */
             binding.gbp.text = String.format("%s: %.2f", baseCurrency, amount)
 
