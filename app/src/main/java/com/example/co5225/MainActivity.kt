@@ -18,7 +18,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var spinner: Spinner
-    var userchoice = ""
+    private lateinit var userChoice: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,15 +38,14 @@ class MainActivity : AppCompatActivity() {
                     parent: AdapterView<*>,
                     view: View, position: Int, id: Long
                 ) {
-                     val s = Toast.makeText(
+                     Toast.makeText(
                         this@MainActivity,
                         getString(R.string.selected_item) + " " +
                                 "" + languages[position], Toast.LENGTH_SHORT
-                    )
-                    s.show()
-                    val ss = s.toString()
+                    ).show()
+                    val s = languages[position]
                     val countries = Countries()
-                    userchoice  = countries.countryChecker(ss)
+                    userChoice  = countries.countryChecker(s)
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>) {
@@ -96,7 +95,10 @@ class MainActivity : AppCompatActivity() {
     private fun updateTextView(rates: JSONObject, amount: Double, baseCurrency: String) {
         runOnUiThread {
 
-            binding.convert.text = String.format("EUR: %.2f", rates.getDouble(userchoice))
+            binding.convert.text = String.format("%s: %.2f" , userChoice, rates.getDouble("USD"))
+/*
+            binding.convert.text = String.format("USD: %.2f", rates.getDouble("USD"))
+*/
             binding.gbp.text = String.format("%s: %.2f", baseCurrency, amount)
 
         }
