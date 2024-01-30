@@ -11,6 +11,7 @@ import com.example.co5225.databinding.ActivityMainBinding
 import org.json.JSONObject
 import java.io.IOException
 import java.net.URL
+import java.util.Date
 import java.util.Scanner
 import javax.net.ssl.HttpsURLConnection
 
@@ -19,9 +20,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var spinner: Spinner
     private lateinit var userChoice: String
-    lateinit var rates: JSONObject
-    var amount: Double = 0.0
-    private lateinit var baseCurrency: String
+    val countries = Countries()
+    var apiCall: ApiCall? = null
+
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,11 +30,13 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
+        fetchData("https://api.frankfurter.app/latest?base=GBP&amount=1")
+
         //https://www.geeksforgeeks.org/spinner-in-kotlin/
-        val languages = resources.getStringArray(R.array.countries)
+        val selectedCountry = resources.getStringArray(R.array.countries)
         spinner = findViewById(R.id.spinner)
         if (spinner != null) {
-            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, languages)
+            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
             spinner.adapter = adapter
 
             spinner.onItemSelectedListener = object :
@@ -45,20 +48,18 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(
                         this@MainActivity,
                         getString(R.string.selected_item) + " " +
-                                "" + languages[position], Toast.LENGTH_SHORT
+                                "" + selectedCountry[position], Toast.LENGTH_SHORT
                     ).show()
-                    val s = languages[position]
-                    val countries = Countries()
+                    val s = selectedCountry[position]
                     userChoice  = countries.countryChecker(s)
-                    updateCurrency(userChoice)
+                    updateCurrency(apiCall!!)
+
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>) {
                 }
             }
         }
-
-       fetchData("https://api.frankfurter.app/latest?base=GBP&amount=1")
     }
 
     private fun fetchData(urlString: String) {
@@ -76,10 +77,15 @@ class MainActivity : AppCompatActivity() {
                     val scanner = Scanner(connection.inputStream).useDelimiter("\\A")
                     val jsonString = if (scanner.hasNext()) scanner.next() else ""
                     val data = JSONObject(jsonString)
-                    rates = data.getJSONObject("rates")
-                    amount = data.getDouble("amount")
-                    baseCurrency = data.getString("base")
-                    textView(rates, amount, baseCurrency)
+
+                    val base = data.getString("base")
+                    val date = data.getString("date")
+                    val rates: JSONObject = data.getJSONObject("rates")
+                    val amount = data.getDouble("amount")
+                    apiCall = ApiCall(base, date, rates, amount)
+                    textView(apiCall!!)
+
+
                 } else {
                     updateTextView("the server returned an error: $responseCode - Adam")
                 }
@@ -88,6 +94,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         thread.start()
+
     }
 
     private fun updateTextView(apiRequest: String) {
@@ -97,29 +104,20 @@ class MainActivity : AppCompatActivity() {
     // make it so that when the user chooses the country they are from, the base currency will change the api to that country.
     // make it so that the users country of travel updates the text box to have that currency. Will need a map of country+currency potentially.
 
-    private fun textView(rates: JSONObject, amount: Double, baseCurrency: String) {
+    private fun textView(apiCall: ApiCall) {
         runOnUiThread {
 
-            binding.convert.text = String.format("%s: %.2f" , "USD",  rates.getDouble("USD"))
-/*
-            binding.convert.text = String.format("USD: %.2f", rates.getDouble("USD"))
 
-*/
-            binding.gbp.text = String.format("%s: %.2f", baseCurrency, amount)
+            binding.gbp.text = String.format("%s: %.2f", apiCall.base, apiCall.amount)
 
         }
     }
 
-    private fun updateCurrency(choice : String){
+    private fun updateCurrency(apiCall: ApiCall){
+        runOnUiThread {
+        binding.convert.text = String.format("%s: %.2f" , userChoice, apiCall.rates.getDouble("USD"))
 
-        binding.convert.text = String.format("%s: %.2f" , userChoice, rates.getDouble("USD"))
-        /*
-                    binding.convert.text = String.format("USD: %.2f", rates.getDouble("USD"))
-
-        */
-        binding.gbp.text = String.format("%s: %.2f", baseCurrency, amount)
-
+        }
     }
-
-
 }
+
