@@ -4,6 +4,7 @@
     <string name="selected_item">Selected item:</string>
     <string name="Greeting">Pick a Country</string>
     <string name="gbp">GBP:</string>
+    <string name="button">Search</string>
 
     <string-array name="countries">Countries
         <item>Albania</item>

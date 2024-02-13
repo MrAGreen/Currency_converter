@@ -23,6 +23,9 @@ class MainActivity : AppCompatActivity() {
     val countries = Countries()
     var apiCall: ApiCall? = null
 
+    private fun button(view: View?){
+        println("Test")
+    }
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,9 +35,13 @@ class MainActivity : AppCompatActivity() {
         setContentView(view)
         fetchData("https://api.frankfurter.app/latest?base=GBP&amount=1")
 
+        //https://developer.android.com/reference/kotlin/android/widget/Button
+
+
         //https://www.geeksforgeeks.org/spinner-in-kotlin/
         val selectedCountry = resources.getStringArray(R.array.countries)
         spinner = findViewById(R.id.spinner)
+
         if (spinner != null) {
             val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
             spinner.adapter = adapter
