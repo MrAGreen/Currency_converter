@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
 import com.example.co5225.databinding.ActivityMainBinding
@@ -40,29 +41,21 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
-
-        binding.button.setOnClickListener {
-            makeRequest()
-        }
-
-
+        val amount = binding.numInput.id
 
 
         //todo: make sure the request varies based on the currency selected
-
-        fetchData("https://api.frankfurter.app/latest?base=GBP&amount=1")
 
         //https://developer.android.com/reference/kotlin/android/widget/Button
 
 
         //https://www.geeksforgeeks.org/spinner-in-kotlin/
         val selectedCountry = resources.getStringArray(R.array.countries)
-        spinner = findViewById(R.id.spinner)
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
-        spinner.adapter = adapter
+        binding.spinner.adapter = adapter
 
-        spinner.onItemSelectedListener = object :
+        binding.spinner.onItemSelectedListener = object :
             AdapterView.OnItemSelectedListener {
             override fun onItemSelected(
                 parent: AdapterView<*>,
@@ -76,14 +69,25 @@ class MainActivity : AppCompatActivity() {
 
                 //todo: move to button - find out how to get position from a spinner
                 val s = selectedCountry[position]
-                userChoice  = countries.countryChecker(s)
-
+                userChoice = countries.countryChecker(s)
                 //adapted from Muncey, 2024
-                apiCall?.let { updateCurrency(it) }
-                //end of adapted code
+                binding.button.setOnClickListener {
+                    //end of adapted code
 
-                if (apiCall == null){
-                    Toast.makeText(this@MainActivity,"apiCall is null", Toast.LENGTH_LONG).show()
+                    var amount = binding.numInput.text
+                    var apiString =
+                        "https://api.frankfurter.app/latest?base=$userChoice&amount=$amount"
+                    fetchData(apiString)
+                    makeRequest()
+                    //adapted from Muncey, 2024
+                    apiCall?.let { updateCurrency(it) }
+                    //end of adapted code
+                }
+
+
+
+                if (apiCall == null) {
+                    Toast.makeText(this@MainActivity, "apiCall is null", Toast.LENGTH_LONG).show()
                 }
 
 
@@ -92,6 +96,7 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>) {
             }
         }
+
     }
 
     private fun fetchData(urlString: String) {
@@ -139,22 +144,29 @@ class MainActivity : AppCompatActivity() {
     private fun textView(apiCall: ApiCall) {
         runOnUiThread {
             binding.gbp.text = String.format("%s: %.2f", apiCall.base, apiCall.amount)
-
+            binding.usd.text = String.format("%s: %.2f", "USD ", apiCall.rates.getDouble("USD"))
         }
     }
 
     private fun updateCurrency(apiCall: ApiCall){
         runOnUiThread {
 
+
+
+
             var currencyValue : Double? = null
-              try {
+            try {
                   currencyValue = apiCall.rates.getDouble(userChoice)
               } catch (e: JSONException){
                   Toast.makeText(this,"Can't fine $userChoice in rates", Toast.LENGTH_LONG).show()
               }
             if (currencyValue != null) {
-                binding.convert.text = String.format("%s: %.2f", userChoice, currencyValue)
+
             }
+
+
+
+
 
         }
     }

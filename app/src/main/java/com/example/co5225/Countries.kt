@@ -42,7 +42,6 @@ class Countries {
      "Poland" to "PLN",
      "Portugal" to "EUR",
      "Romania" to "RON",
-     "Russia" to "RUB",
      "Singapore" to "SGD",
      "Slovakia" to "EUR",
      "Slovenia" to "EUR",

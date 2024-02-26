@@ -7,68 +7,104 @@
     tools:context=".MainActivity"
     tools:ignore="ExtraText">
 
-    <TextView
-        android:id="@+id/Greeting"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="74dp"
-        android:layout_marginTop="55dp"
-        android:layout_marginBottom="28dp"
-        android:text="@string/Greeting"
-        android:textSize="34sp"
-        app:layout_constraintBottom_toTopOf="@+id/spinner"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-
-    <TextView
-        android:id="@+id/gbp"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="2dp"
-        android:layout_marginEnd="2dp"
-        android:layout_marginBottom="7dp"
-        android:text="@string/gbp"
-        app:layout_constraintBottom_toTopOf="@+id/convert"
-        app:layout_constraintEnd_toEndOf="@+id/spinner"
-        app:layout_constraintStart_toStartOf="@+id/spinner"
-        app:layout_constraintTop_toBottomOf="@+id/spinner" />
-
-    <TextView
-        android:id="@+id/convert"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="2dp"
-        android:layout_marginEnd="2dp"
-        android:layout_marginBottom="81dp"
-        android:text="@string/Greeting"
-        app:layout_constraintBottom_toTopOf="@+id/button"
-        app:layout_constraintEnd_toEndOf="@+id/gbp"
-        app:layout_constraintStart_toStartOf="@+id/gbp"
-        app:layout_constraintTop_toBottomOf="@+id/gbp"
-        tools:ignore="TextSizeCheck" />
-
-
-    <Spinner
-        android:id="@+id/spinner"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="18dp"
-        app:layout_constraintBottom_toTopOf="@+id/gbp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/Greeting" />
 
     <Button
         android:id="@+id/button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="1dp"
-        android:layout_marginBottom="149dp"
+        android:layout_marginBottom="93dp"
         android:text="@string/button"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/convert"
-        app:layout_constraintTop_toBottomOf="@+id/convert" /><![CDATA[
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/usd" />
+
+    <TextView
+        android:id="@+id/Greeting"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="73dp"
+        android:layout_marginTop="55dp"
+        android:layout_marginEnd="73dp"
+        android:layout_marginBottom="18dp"
+        android:text="@string/Greeting"
+        android:textSize="34sp"
+        app:layout_constraintBottom_toTopOf="@+id/spinner"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/gbp"
+        android:layout_width="200dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="86dp"
+        android:text="@string/gbp"
+        app:layout_constraintBottom_toTopOf="@+id/usd"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/numInput" />
+
+    <TextView
+        android:id="@+id/usd"
+        android:layout_width="200dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="77dp"
+        android:text="@string/usd"
+        app:layout_constraintBottom_toTopOf="@+id/button"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/gbp" />
+
+    <Spinner
+        android:id="@+id/spinner"
+        android:layout_width="200dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="37dp"
+        app:layout_constraintBottom_toTopOf="@+id/enterAmount"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/Greeting" />
+
+    <TextView
+        android:id="@+id/enterAmount"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:text="Enter an amount to convert"
+        app:layout_constraintBottom_toTopOf="@+id/numInput"
+        app:layout_constraintEnd_toEndOf="@+id/numInput"
+        app:layout_constraintStart_toStartOf="@+id/numInput"
+        app:layout_constraintTop_toBottomOf="@+id/spinner" />
+
+    <EditText
+        android:id="@+id/numInput"
+        android:layout_width="200dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="83dp"
+        android:ems="10"
+        android:inputType="text"
+        app:layout_constraintBottom_toTopOf="@+id/gbp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/enterAmount"
+        tools:text="Enter amount" /><![CDATA[
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -80,6 +116,12 @@
         android:text="@string/gbp"
         app:layout_constraintStart_toStartOf="@+id/baseCurrency"
         app:layout_constraintTop_toBottomOf="@+id/baseCurrency" />
+
+
+
+
+
+
 
 
 ]]>

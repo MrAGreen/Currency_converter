@@ -5,6 +5,8 @@
     <string name="Greeting">Pick a Country</string>
     <string name="gbp">GBP:</string>
     <string name="button">Search</string>
+    <string name="usd">USD:</string>
+    <string name="converted_currency">Converted Currency:</string>
 
     <string-array name="countries">Countries
         <item>Albania</item>
@@ -44,7 +46,6 @@
         <item>Poland</item>
         <item>Portugal</item>
         <item>Romania</item>
-        <item>Russia</item>
         <item>Singapore</item>
         <item>Slovakia</item>
         <item>Slovenia</item>
