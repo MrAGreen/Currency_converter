@@ -7,6 +7,9 @@
     <string name="button">Search</string>
     <string name="usd">USD:</string>
     <string name="converted_currency">Converted Currency:</string>
+    <string name="second_activity">Select a Crypto Currency</string>
+    <string name="Activity2Greeting">Select a CryptoCurrency to convert</string>
+    <string name="back">Back</string>
 
     <string-array name="countries">Countries
         <item>Albania</item>

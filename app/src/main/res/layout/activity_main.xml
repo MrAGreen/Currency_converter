@@ -9,27 +9,38 @@
 
 
     <Button
+        android:id="@+id/button_SecondActivity"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="139dp"
+        android:text="@string/second_activity"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/button"
+        app:layout_constraintTop_toBottomOf="@+id/usd" />
+
+    <Button
         android:id="@+id/button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="93dp"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="21dp"
+        android:layout_marginBottom="139dp"
         android:text="@string/button"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/button_SecondActivity"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/usd" />
+        app:layout_constraintTop_toBottomOf="@+id/Greeting" />
 
     <TextView
         android:id="@+id/Greeting"
-        android:layout_width="0dp"
+        android:layout_width="265dp"
         android:layout_height="0dp"
-        android:layout_marginStart="73dp"
-        android:layout_marginTop="55dp"
-        android:layout_marginEnd="73dp"
-        android:layout_marginBottom="18dp"
+        android:layout_marginTop="50dp"
+        android:layout_marginBottom="455dp"
         android:text="@string/Greeting"
         android:textSize="34sp"
-        app:layout_constraintBottom_toTopOf="@+id/spinner"
+        app:layout_constraintBottom_toTopOf="@+id/button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -49,9 +60,9 @@
         android:id="@+id/usd"
         android:layout_width="200dp"
         android:layout_height="0dp"
-        android:layout_marginBottom="77dp"
+        android:layout_marginBottom="31dp"
         android:text="@string/usd"
-        app:layout_constraintBottom_toTopOf="@+id/button"
+        app:layout_constraintBottom_toTopOf="@+id/button_SecondActivity"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/gbp" />

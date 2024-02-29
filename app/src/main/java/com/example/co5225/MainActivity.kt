@@ -1,5 +1,6 @@
 package com.example.co5225
 
+import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
@@ -17,6 +18,7 @@ import java.net.URL
 import java.util.Scanner
 import javax.net.ssl.HttpsURLConnection
 
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -24,7 +26,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var userChoice: String
     val countries = Countries()
     var apiCall: ApiCall? = null
-
 
     private fun makeRequest(){
         Log.d("TEST","Make request button pressed")
@@ -43,31 +44,36 @@ class MainActivity : AppCompatActivity() {
         setContentView(view)
         val amount = binding.numInput.id
 
+        //https://developer.android.com/reference/kotlin/android/widget/ListView
+        //https://developer.android.com/develop/ui/views/layout/declaring-layout#FillingTheLayout
+        binding.buttonSecondActivity.setOnClickListener(){
+            val intent = Intent(this, MainActivity2::class.java)
+            startActivity(intent)
+        }
+
+       /* val myStringArray = {"hello", E}
+        val CryptoAdapter = ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, myStringArray)*/
 
         //todo: make sure the request varies based on the currency selected
 
         //https://developer.android.com/reference/kotlin/android/widget/Button
-
-
         //https://www.geeksforgeeks.org/spinner-in-kotlin/
         val selectedCountry = resources.getStringArray(R.array.countries)
 
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
-        binding.spinner.adapter = adapter
+        val SpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
+        binding.spinner.adapter = SpinnerAdapter
 
         binding.spinner.onItemSelectedListener = object :
             AdapterView.OnItemSelectedListener {
             override fun onItemSelected(
                 parent: AdapterView<*>,
-                view: View, position: Int, id: Long
-            ) {
+                view: View, position: Int, id: Long) {
                 Toast.makeText(
                     this@MainActivity,
                     getString(R.string.selected_item) + " " +
                             "" + selectedCountry[position], Toast.LENGTH_SHORT
                 ).show()
 
-                //todo: move to button - find out how to get position from a spinner
                 val s = selectedCountry[position]
                 userChoice = countries.countryChecker(s)
                 //adapted from Muncey, 2024
@@ -83,24 +89,17 @@ class MainActivity : AppCompatActivity() {
                     apiCall?.let { updateCurrency(it) }
                     //end of adapted code
                 }
-
-
-
                 if (apiCall == null) {
                     Toast.makeText(this@MainActivity, "apiCall is null", Toast.LENGTH_LONG).show()
                 }
-
-
             }
-
             override fun onNothingSelected(parent: AdapterView<*>) {
             }
         }
-
     }
 
     private fun fetchData(urlString: String) {
-        val thread = Thread {
+         Thread{
             try {
                 val url = URL(urlString)
                 val connection: HttpsURLConnection = url.openConnection() as HttpsURLConnection
@@ -121,21 +120,15 @@ class MainActivity : AppCompatActivity() {
                     val amount = data.getDouble("amount")
                     apiCall = ApiCall(base, date, rates, amount)
                     textView(apiCall!!)
-
-
                 } else {
                     updateTextView("the server returned an error: $responseCode - Adam")
                 }
             } catch (e: IOException) {
                 updateTextView("An error occurred retrieving data from the server - Adam")
             }
-        }
-        thread.start()
-
+        }.start()
     }
-
     private fun updateTextView(apiRequest: String) {
-
     }
 
     // make it so that when the user chooses the country they are from, the base currency will change the api to that country.
@@ -150,10 +143,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateCurrency(apiCall: ApiCall){
         runOnUiThread {
-
-
-
-
             var currencyValue : Double? = null
             try {
                   currencyValue = apiCall.rates.getDouble(userChoice)
@@ -161,13 +150,7 @@ class MainActivity : AppCompatActivity() {
                   Toast.makeText(this,"Can't fine $userChoice in rates", Toast.LENGTH_LONG).show()
               }
             if (currencyValue != null) {
-
             }
-
-
-
-
-
         }
     }
 }
