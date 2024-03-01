@@ -3,15 +3,17 @@
     <string name="app_name">CO5225</string>
     <string name="selected_item">Selected item:</string>
     <string name="Greeting">Pick a Country</string>
-    <string name="gbp">GBP:</string>
+    <string name="BaseCurrency">Base Currency:</string>
     <string name="button">Search</string>
     <string name="usd">USD:</string>
     <string name="converted_currency">Converted Currency:</string>
     <string name="second_activity">Select a Crypto Currency</string>
     <string name="Activity2Greeting">Select a CryptoCurrency to convert</string>
     <string name="back">Back</string>
+    <string name="go">go</string>
 
     <string-array name="countries">Countries
+        <item>Please Select a country</item>
         <item>Albania</item>
         <item>Australia</item>
         <item>Austria</item>

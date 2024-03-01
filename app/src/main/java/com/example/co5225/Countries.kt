@@ -5,6 +5,7 @@ import android.widget.Toast
 class Countries {
 
     private val countryMap = mapOf(
+     "Please Select a country" to "AAA",
      "Albania" to "LEK",
      "Australia" to "AUD",
      "Austria" to "EUR",

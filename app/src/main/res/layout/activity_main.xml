@@ -50,7 +50,7 @@
         android:layout_width="200dp"
         android:layout_height="0dp"
         android:layout_marginBottom="86dp"
-        android:text="@string/gbp"
+        android:text="@string/BaseCurrency"
         app:layout_constraintBottom_toTopOf="@+id/usd"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
