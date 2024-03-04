@@ -27,39 +27,52 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var spinner: Spinner
     private lateinit var userChoice: String
-    val countries = Countries()
-    var currencyApi: CurrencyApi? = null
-    var tempString: String = "";
-    var apiString = "https://api.frankfurter.app/latest?base=GBP&amount=1"
+    private val countries = Countries()
+    private var currencyApi: CurrencyApi? = null
+    var tempString = "";
+    private var apiString = "https://api.frankfurter.app/latest?base=GBP&amount=1"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
+        fetchData(apiString)
         //populate the spinner with my countries
         val selectedCountry = resources.getStringArray(R.array.countries)
-        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
+        val spinnerAdapter =
+            ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
         binding.spinner.adapter = spinnerAdapter
         binding.spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected( parent: AdapterView<*>, view: View, position: Int, id: Long) {
+            override fun onItemSelected(
+                parent: AdapterView<*>,
+                view: View,
+                position: Int,
+                id: Long
+            ) {
+
                 Toast.makeText(
                     this@MainActivity,
                     getString(R.string.selected_item) + " " +
                             "" + selectedCountry[position], Toast.LENGTH_SHORT
-                )/*.show() no need to show this*/
+                ).show()
+
                 tempString = selectedCountry[position]
             }
+
             override fun onNothingSelected(parent: AdapterView<*>) {
-                Toast.makeText(this@MainActivity, "Please Select a Country", Toast.LENGTH_LONG).show()
+
+                Toast.makeText(this@MainActivity, "Please Select a Country", Toast.LENGTH_LONG)
+                    .show()
             }
         }
         //button to make a request
         binding.button.setOnClickListener {
-           makeRequest()
+            makeRequest()
+
         }
         //button to swap activity
-        binding.buttonSecondActivity.setOnClickListener(){
+        binding.buttonSecondActivity.setOnClickListener() {
             val intent = Intent(this, MainActivity2::class.java)
             startActivity(intent)
         }
@@ -68,7 +81,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun fetchData(urlString: String) {
-         Thread{
+        Thread {
             try {
                 val url = URL(urlString)
                 val connection: HttpsURLConnection = url.openConnection() as HttpsURLConnection
@@ -89,7 +102,6 @@ class MainActivity : AppCompatActivity() {
                     val amount = data.getDouble("amount")
                     currencyApi = CurrencyApi(base, date, rates, amount)
                     defaultTextView(currencyApi!!)
-                    updateCurrency(currencyApi!!)
                 } else {
                     updateTextView("the server returned an error: $responseCode - Adam")
                 }
@@ -106,29 +118,30 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateCurrency(currencyApi: CurrencyApi){
+    private fun updateCurrency(currencyApi: CurrencyApi) {
         runOnUiThread {
             try {
                 binding.gbp.text = String.format("%s: %.2f", currencyApi.base, currencyApi.amount)
-                binding.usd.text = String.format("%s: %.2f", "USD ", currencyApi.rates.getDouble("USD"))
-              } catch (e: JSONException){
-                  Toast.makeText(this,"Can't find $userChoice in rates", Toast.LENGTH_LONG).show()
-              }
+                binding.usd.text =
+                    String.format("%s: %.2f", "USD ", currencyApi.rates.getDouble("USD"))
+            } catch (e: JSONException) {
+                Toast.makeText(this, "Can't find $userChoice in rates", Toast.LENGTH_LONG).show()
+            }
         }
     }
-    private fun makeRequest(){
-        Log.d("TEST","Make request button pressed")
+
+    private fun makeRequest() {
+        Log.d("TEST", "Make request button pressed")
         userChoice = countries.countryChecker(tempString)
         val amount = binding.numInput.text
         apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$amount"
-        if (currencyApi == null) {
-            //if null they need to select a currency so that the api can use their choice
-            Toast.makeText(this@MainActivity, "CurrencyAPI is null, try selecting a country and amount to convert", Toast.LENGTH_LONG).show()
-        }
+
         fetchData(apiString)
+
         //adapted from Muncey, 2024
         currencyApi?.let { updateCurrency(it) }
         //end of adapted code
+
     }
     private fun selectCountry(){
     }
