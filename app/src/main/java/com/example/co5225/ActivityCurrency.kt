@@ -35,7 +35,7 @@ class ActivityCurrency : AppCompatActivity() {
     private val countries = Countries()
     private var currencyApi: CurrencyApi? = null
     private var apiString = "https://api.frankfurter.app/latest?base=GBP&amount=10"
-    private var userAmount : Int = 1
+    private var userAm  ount : Int = 1
     private var result : Double = 0.0
 
     override fun onCreate(savedInstanceState: Bundle?) {
