@@ -1,7 +1,6 @@
 package com.example.co5225
 
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -9,7 +8,8 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.Toast
-import com.example.co5225.databinding.ActivityMainBinding
+import androidx.appcompat.app.AppCompatActivity
+import com.example.co5225.databinding.ActivitycurrencyBinding
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -22,65 +22,68 @@ import javax.net.ssl.HttpsURLConnection
 //https://www.geeksforgeeks.org/spinner-in-kotlin/
 //https://developer.android.com/reference/kotlin/android/widget/ListView
 //https://developer.android.com/develop/ui/views/layout/declaring-layout#FillingTheLayout
-class MainActivity : AppCompatActivity() {
+class ActivityCurrency : AppCompatActivity() {
 
-    private lateinit var binding: ActivityMainBinding
+    private lateinit var binding: ActivitycurrencyBinding
+    //mode allows the user to choose between searching an amount or having the defualt set to 0
+    companion object { var mode = 0 }
+    //simple spinner
     private lateinit var spinner: Spinner
+    //function turns the spinner position into a valid currency code and saves it as userchoice
     private lateinit var userChoice: String
+    //initialise all my variables
     private val countries = Countries()
     private var currencyApi: CurrencyApi? = null
-    var tempString = "";
-    private var apiString = "https://api.frankfurter.app/latest?base=GBP&amount=1"
+    private var apiString = "https://api.frankfurter.app/latest?base=GBP&amount=10"
+    private var userAmount : Int = 1
+    private var result : Double = 0.0
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
+        binding = ActivitycurrencyBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
         fetchData(apiString)
+        modeSelect(mode)
+
         //populate the spinner with my countries
         val selectedCountry = resources.getStringArray(R.array.countries)
-        val spinnerAdapter =
-            ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
+        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
         binding.spinner.adapter = spinnerAdapter
         binding.spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(
-                parent: AdapterView<*>,
-                view: View,
-                position: Int,
-                id: Long
-            ) {
-
+            override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
+                userChoice = countries.countryChecker(selectedCountry[position])
+                //created a default position on the spinner so the user has to change it to search
+                //the toast should not display that they have selected this
+                if(position != 0){
                 Toast.makeText(
-                    this@MainActivity,
+                    this@ActivityCurrency,
                     getString(R.string.selected_item) + " " +
-                            "" + selectedCountry[position], Toast.LENGTH_SHORT
-                ).show()
-
-                tempString = selectedCountry[position]
+                            "" + selectedCountry[position], Toast.LENGTH_SHORT).show()
+                }
             }
-
             override fun onNothingSelected(parent: AdapterView<*>) {
-
-                Toast.makeText(this@MainActivity, "Please Select a Country", Toast.LENGTH_LONG)
+                Toast.makeText(this@ActivityCurrency, "Please Select a country", Toast.LENGTH_LONG)
                     .show()
             }
         }
         //button to make a request
         binding.button.setOnClickListener {
             makeRequest()
-
         }
         //button to swap activity
         binding.buttonSecondActivity.setOnClickListener() {
-            val intent = Intent(this, MainActivity2::class.java)
+            val intent = Intent(this, ActivityCrypto::class.java)
+            intent.putExtra("CurrencyResult", result)
             startActivity(intent)
         }
         /* val myStringArray = {"hello", E}
          val CryptoAdapter = ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, myStringArray)*/
     }
-
     private fun fetchData(urlString: String) {
+        //hide the button during api search so that the user cannot search again before its completed
+        binding.button.visibility = View.INVISIBLE;
         Thread {
             try {
                 val url = URL(urlString)
@@ -102,6 +105,8 @@ class MainActivity : AppCompatActivity() {
                     val amount = data.getDouble("amount")
                     currencyApi = CurrencyApi(base, date, rates, amount)
                     defaultTextView(currencyApi!!)
+                    result = rates.getDouble("USD")
+
                 } else {
                     updateTextView("the server returned an error: $responseCode - Adam")
                 }
@@ -109,6 +114,7 @@ class MainActivity : AppCompatActivity() {
                 updateTextView("An error occurred retrieving data from the server - Adam")
             }
         }.start()
+        binding.button.visibility = View.VISIBLE;
     }
 
     private fun defaultTextView(currencyApi: CurrencyApi) {
@@ -121,9 +127,9 @@ class MainActivity : AppCompatActivity() {
     private fun updateCurrency(currencyApi: CurrencyApi) {
         runOnUiThread {
             try {
-                binding.gbp.text = String.format("%s: %.2f", currencyApi.base, currencyApi.amount)
-                binding.usd.text =
-                    String.format("%s: %.2f", "USD ", currencyApi.rates.getDouble("USD"))
+                    binding.gbp.text = String.format("%s: %.2f", currencyApi.base, currencyApi.amount)
+                    binding.usd.text = String.format("%s: %.2f", "USD ", currencyApi.rates.getDouble("USD"))
+
             } catch (e: JSONException) {
                 Toast.makeText(this, "Can't find $userChoice in rates", Toast.LENGTH_LONG).show()
             }
@@ -132,20 +138,32 @@ class MainActivity : AppCompatActivity() {
 
     private fun makeRequest() {
         Log.d("TEST", "Make request button pressed")
-        userChoice = countries.countryChecker(tempString)
-        val amount = binding.numInput.text
-        apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$amount"
-
+        if(mode == 1){
+            apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$userAmount"
+        }
+        if(mode == 2){
+            val amount = binding.numInput.text
+            apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$amount"
+        }
         fetchData(apiString)
-
         //adapted from Muncey, 2024
         currencyApi?.let { updateCurrency(it) }
         //end of adapted code
-
-    }
-    private fun selectCountry(){
     }
     private fun updateTextView(apiRequest: String) {
+        runOnUiThread{
+            Toast.makeText(this, apiRequest, Toast.LENGTH_LONG).show()
+        }
+    }
+    private fun modeSelect(mode: Int){
+        if(Companion.mode == 1){
+            binding.numInput.visibility = View.INVISIBLE;
+            binding.enterAmount.visibility = View.INVISIBLE
+        }
+        if(Companion.mode == 2){
+            binding.numInput.visibility = View.VISIBLE;
+            binding.enterAmount.visibility = View.VISIBLE
+        }
     }
 }
 

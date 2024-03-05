@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity"
+    tools:context=".ActivityCurrency"
     tools:ignore="ExtraText">
 
 
@@ -36,8 +36,8 @@
         android:id="@+id/Greeting"
         android:layout_width="265dp"
         android:layout_height="0dp"
-        android:layout_marginTop="50dp"
-        android:layout_marginBottom="455dp"
+        android:layout_marginTop="38dp"
+        android:layout_marginBottom="466dp"
         android:text="@string/Greeting"
         android:textSize="34sp"
         app:layout_constraintBottom_toTopOf="@+id/button"
@@ -47,20 +47,20 @@
 
     <TextView
         android:id="@+id/gbp"
-        android:layout_width="200dp"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginBottom="86dp"
+        android:layout_marginBottom="24dp"
         android:text="@string/BaseCurrency"
         app:layout_constraintBottom_toTopOf="@+id/usd"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/usd"
+        app:layout_constraintStart_toStartOf="@+id/usd"
         app:layout_constraintTop_toBottomOf="@+id/numInput" />
 
     <TextView
         android:id="@+id/usd"
-        android:layout_width="200dp"
+        android:layout_width="100dp"
         android:layout_height="0dp"
-        android:layout_marginBottom="31dp"
+        android:layout_marginBottom="93dp"
         android:text="@string/usd"
         app:layout_constraintBottom_toTopOf="@+id/button_SecondActivity"
         app:layout_constraintEnd_toEndOf="parent"
@@ -71,7 +71,7 @@
         android:id="@+id/spinner"
         android:layout_width="200dp"
         android:layout_height="0dp"
-        android:layout_marginBottom="37dp"
+        android:layout_marginBottom="50dp"
         app:layout_constraintBottom_toTopOf="@+id/enterAmount"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -91,7 +91,7 @@
         android:id="@+id/numInput"
         android:layout_width="200dp"
         android:layout_height="0dp"
-        android:layout_marginBottom="83dp"
+        android:layout_marginBottom="49dp"
         android:ems="10"
         android:inputType="text"
         app:layout_constraintBottom_toTopOf="@+id/gbp"
