@@ -2,6 +2,7 @@ package com.example.co5225
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
 import android.util.Log
 import android.view.View
 import android.widget.AdapterView
@@ -35,8 +36,11 @@ class ActivityCurrency : AppCompatActivity() {
     private val countries = Countries()
     private var currencyApi: CurrencyApi? = null
     private var apiString = "https://api.frankfurter.app/latest?base=GBP&amount=10"
-    private var userAm  ount : Int = 1
+    private var userAmount : Int = 1
+    private var conversionResult : Double = 0.0
     private var result : Double = 0.0
+    private lateinit var modeTwoAmount: Editable
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -76,10 +80,10 @@ class ActivityCurrency : AppCompatActivity() {
         binding.buttonSecondActivity.setOnClickListener() {
             val intent = Intent(this, ActivityCrypto::class.java)
             intent.putExtra("CurrencyResult", result)
+            intent.putExtra("ConversionResult", conversionResult)
+            intent.putExtra("UserChoice", userChoice)
             startActivity(intent)
         }
-        /* val myStringArray = {"hello", E}
-         val CryptoAdapter = ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, myStringArray)*/
     }
     private fun fetchData(urlString: String) {
         //hide the button during api search so that the user cannot search again before its completed
@@ -106,12 +110,13 @@ class ActivityCurrency : AppCompatActivity() {
                     currencyApi = CurrencyApi(base, date, rates, amount)
                     defaultTextView(currencyApi!!)
                     result = rates.getDouble("USD")
+                    conversionResult = amount
 
                 } else {
-                    updateTextView("the server returned an error: $responseCode - Adam")
+                    updateTextView("the server returned an error: $responseCode \nTry selecting a country and/or amount to enter")
                 }
             } catch (e: IOException) {
-                updateTextView("An error occurred retrieving data from the server - Adam")
+                updateTextView("An error occurred retrieving data from the server")
             }
         }.start()
         binding.button.visibility = View.VISIBLE;
@@ -129,7 +134,6 @@ class ActivityCurrency : AppCompatActivity() {
             try {
                     binding.gbp.text = String.format("%s: %.2f", currencyApi.base, currencyApi.amount)
                     binding.usd.text = String.format("%s: %.2f", "USD ", currencyApi.rates.getDouble("USD"))
-
             } catch (e: JSONException) {
                 Toast.makeText(this, "Can't find $userChoice in rates", Toast.LENGTH_LONG).show()
             }
@@ -142,17 +146,17 @@ class ActivityCurrency : AppCompatActivity() {
             apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$userAmount"
         }
         if(mode == 2){
-            val amount = binding.numInput.text
-            apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$amount"
+            modeTwoAmount = binding.numInput.text
+            apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$modeTwoAmount"
         }
         fetchData(apiString)
         //adapted from Muncey, 2024
         currencyApi?.let { updateCurrency(it) }
         //end of adapted code
     }
-    private fun updateTextView(apiRequest: String) {
+    private fun updateTextView(error: String) {
         runOnUiThread{
-            Toast.makeText(this, apiRequest, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, error, Toast.LENGTH_LONG).show()
         }
     }
     private fun modeSelect(mode: Int){

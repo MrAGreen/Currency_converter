@@ -4,17 +4,23 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 
 class DataManager(context: Context) {
-
-    private val db: SQLiteDatabase = context.openOrCreateDatabase("Assessment", Context.MODE_PRIVATE, null)
+/*
+    private val db: SQLiteDatabase = context.openOrCreateDatabase("CurrencySQL", Context.MODE_PRIVATE, null)
     init {
-        val modulesCreateQuery = "CREATE TABLE IF NOT EXISTS `Modules` ( `Code` TEXT NOT NULL, `Name` TEXT NOT NULL, PRIMARY KEY(`Code`) )"
-        val assignmentsCreateQuery = "CREATE TABLE IF NOT EXISTS `Assignments` ( `Id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, `Title` TEXT NOT NULL, `Weight` INTEGER NOT NULL, `Deadline` INTEGER, `ModuleCode` TEXT )"
-        db.execSQL(modulesCreateQuery)
-        db.execSQL(assignmentsCreateQuery)
+
+
+        val currencyCreateQuery = "CREATE TABLE IF NOT EXISTS `Currency` ( `base` TEXT NOT NULL PRIMARY KEY , `date` TEXT NOT NULL, `rates` JSONObject NOT NULL,`amount` FLOAT NOT NULL)"
+*//*
+        val cryptoCreateQuery = "CREATE TABLE IF NOT EXISTS `Crypto` ( `id` TEXT NOT NULL PRIMARY KEY , `symbol` TEXT NOT NULL, `currencySymbol` TEXT NOT NULL, `type` TEXT NOT NULL,`rateUsd` BIGDECIMAL NOT NULL,)"
+*//*
+        db.execSQL(currencyCreateQuery)
+*//*
+        db.execSQL(cryptoCreateQuery)
+*//*
     }
 
-    fun add(module: Module){
-        val query = "INSERT INTO Modules (code, name) VALUES ('${module.code}',${module.name}')"
+    fun add(currency: Currency){
+        val query = "INSERT INTO Currency (code, name) VALUES ('${Currency.code}',${Currency.name}')"
         db.execSQL(query)
     }
 
@@ -32,5 +38,5 @@ class DataManager(context: Context) {
         }
         cursor.close()
         return modules.sorted()
-    }
+    }*/
 }
