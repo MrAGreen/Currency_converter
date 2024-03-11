@@ -23,8 +23,5 @@ class ActivityHome : AppCompatActivity() {
             ActivityCurrency.mode = 2
             startActivity(intent)
         }
-
     }
-
-
 }

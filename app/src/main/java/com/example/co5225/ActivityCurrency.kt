@@ -36,11 +36,11 @@ class ActivityCurrency : AppCompatActivity() {
     private val countries = Countries()
     private var currencyApi: CurrencyApi? = null
     private var apiString = "https://api.frankfurter.app/latest?base=GBP&amount=10"
-    private var userAmount : Int = 1
+    private var userAmount : Int = 10
     private var conversionResult : Double = 0.0
     private var result : Double = 0.0
+    private lateinit var currentDate : String
     private lateinit var modeTwoAmount: Editable
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -50,7 +50,8 @@ class ActivityCurrency : AppCompatActivity() {
         setContentView(view)
         fetchData(apiString)
         modeSelect(mode)
-
+        //hide the button for the second activity so that we cannot progress until the first api has been used
+        hideButtonActivity()
         //populate the spinner with my countries
         val selectedCountry = resources.getStringArray(R.array.countries)
         val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
@@ -87,7 +88,8 @@ class ActivityCurrency : AppCompatActivity() {
     }
     private fun fetchData(urlString: String) {
         //hide the button during api search so that the user cannot search again before its completed
-        binding.button.visibility = View.INVISIBLE;
+        hideButtonSearch()
+
         Thread {
             try {
                 val url = URL(urlString)
@@ -105,27 +107,28 @@ class ActivityCurrency : AppCompatActivity() {
 
                     val base = data.getString("base")
                     val date = data.getString("date")
+                    currentDate = "Currency API last updated on $date"
                     val rates: JSONObject = data.getJSONObject("rates")
                     val amount = data.getDouble("amount")
                     currencyApi = CurrencyApi(base, date, rates, amount)
                     defaultTextView(currencyApi!!)
                     result = rates.getDouble("USD")
                     conversionResult = amount
-
+                    Thread.sleep(5000)
                 } else {
                     updateTextView("the server returned an error: $responseCode \nTry selecting a country and/or amount to enter")
                 }
             } catch (e: IOException) {
-                updateTextView("An error occurred retrieving data from the server")
+                updateTextView("Error: $e")
             }
         }.start()
-        binding.button.visibility = View.VISIBLE;
     }
 
     private fun defaultTextView(currencyApi: CurrencyApi) {
         runOnUiThread {
             binding.gbp.text = String.format("%s: %.2f", currencyApi.base, currencyApi.amount)
             binding.usd.text = String.format("%s: %.2f", "USD ", currencyApi.rates.getDouble("USD"))
+            binding.date.text = currentDate
         }
     }
 
@@ -140,8 +143,19 @@ class ActivityCurrency : AppCompatActivity() {
         }
     }
 
+    private fun hideButtonSearch() {
+        runOnUiThread(){
+            binding.button.isClickable = false
+        }
+    }
+
+    private fun showButtonSearch() {
+        runOnUiThread(){
+        binding.button.isClickable = true
+        }
+    }
+
     private fun makeRequest() {
-        Log.d("TEST", "Make request button pressed")
         if(mode == 1){
             apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$userAmount"
         }
@@ -150,6 +164,9 @@ class ActivityCurrency : AppCompatActivity() {
             apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$modeTwoAmount"
         }
         fetchData(apiString)
+        showButtonSearch()
+        showButtonActivity()
+
         //adapted from Muncey, 2024
         currencyApi?.let { updateCurrency(it) }
         //end of adapted code
@@ -159,6 +176,9 @@ class ActivityCurrency : AppCompatActivity() {
             Toast.makeText(this, error, Toast.LENGTH_LONG).show()
         }
     }
+
+    //if user has selected mode 1 to use the app without parameters then we hide the num inputs and text
+    //if we want to select mode 2 we bring them back if the user has backed out of mode 1 and wants to use mode 2
     private fun modeSelect(mode: Int){
         if(Companion.mode == 1){
             binding.numInput.visibility = View.INVISIBLE;
@@ -169,6 +189,20 @@ class ActivityCurrency : AppCompatActivity() {
             binding.enterAmount.visibility = View.VISIBLE
         }
     }
+
+    private fun hideButtonActivity() {
+        runOnUiThread(){
+            binding.buttonSecondActivity.visibility = View.INVISIBLE
+        }
+    }
+    private fun showButtonActivity() {
+        runOnUiThread(){
+            binding.buttonSecondActivity.visibility = View.VISIBLE
+        }
+    }
+
 }
+
+
 
 

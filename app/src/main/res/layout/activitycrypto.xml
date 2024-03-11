@@ -11,7 +11,7 @@
         android:id="@+id/Hello"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="41dp"
+        android:layout_marginStart="40dp"
         android:layout_marginTop="33dp"
         android:layout_marginBottom="18dp"
         android:text="@string/Activity2Greeting"
