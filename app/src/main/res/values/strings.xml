@@ -11,6 +11,12 @@
     <string name="Activity2Greeting">Select a CryptoCurrency to convert</string>
     <string name="back">Back</string>
     <string name="go">go</string>
+    <string name="please_select_a_mode">Please Select a mode</string>
+    <string name="mode_two_allows_you_to_select_a_country_and_choose_the_amount_of_that_currency_you_wish_to_convert">Mode Two allows you to select a country and choose the amount of that currency you wish to convert</string>
+    <string name="mode_one">Mode One</string>
+    <string name="mode_two">Mode Two</string>
+    <string name="mode_one_allows_you_to_select_a_country_with_a_base_amount_to_convert_of_quot_10_quot_of_whatever_currency_you_select">Mode One allows you to select a country with a base amount to convert of \"10\" of whatever currency you select</string>
+    <string name="darkmode">Darkmode</string>
 
     <string-array name="countries">Countries
         <item>Please Select a country</item>

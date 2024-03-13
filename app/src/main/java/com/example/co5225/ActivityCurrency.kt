@@ -88,7 +88,6 @@ class ActivityCurrency : AppCompatActivity() {
     }
     private fun fetchData(urlString: String) {
         //hide the button during api search so that the user cannot search again before its completed
-        hideButtonSearch()
 
         Thread {
             try {
@@ -114,7 +113,10 @@ class ActivityCurrency : AppCompatActivity() {
                     defaultTextView(currencyApi!!)
                     result = rates.getDouble("USD")
                     conversionResult = amount
-                    Thread.sleep(5000)
+                    Thread.sleep(10000)
+                    runOnUiThread(){
+                        enableButtonSearch()
+                    }
                 } else {
                     updateTextView("the server returned an error: $responseCode \nTry selecting a country and/or amount to enter")
                 }
@@ -143,13 +145,13 @@ class ActivityCurrency : AppCompatActivity() {
         }
     }
 
-    private fun hideButtonSearch() {
+    private fun disableButtonSearch() {
         runOnUiThread(){
             binding.button.isClickable = false
         }
     }
 
-    private fun showButtonSearch() {
+    private fun enableButtonSearch() {
         runOnUiThread(){
         binding.button.isClickable = true
         }
@@ -163,8 +165,8 @@ class ActivityCurrency : AppCompatActivity() {
             modeTwoAmount = binding.numInput.text
             apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$modeTwoAmount"
         }
+        disableButtonSearch()
         fetchData(apiString)
-        showButtonSearch()
         showButtonActivity()
 
         //adapted from Muncey, 2024
@@ -174,6 +176,8 @@ class ActivityCurrency : AppCompatActivity() {
     private fun updateTextView(error: String) {
         runOnUiThread{
             Toast.makeText(this, error, Toast.LENGTH_LONG).show()
+            enableButtonSearch()
+
         }
     }
 
