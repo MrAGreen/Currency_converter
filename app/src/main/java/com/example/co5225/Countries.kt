@@ -1,7 +1,5 @@
 package com.example.co5225
 
-import android.widget.Toast
-
 class Countries {
 
     private val countryMap = mapOf(
@@ -9,7 +7,7 @@ class Countries {
         "Albania" to "LEK",
         "Australia" to "AUD",
         "Austria" to "EUR",
-        "Belgium" to "EUR",
+        "Belgium" to "EU R",
         "Brazil" to "BRL",
         "Bulgaria" to "BGN",
         "Canada" to "CAD",

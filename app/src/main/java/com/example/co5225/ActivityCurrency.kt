@@ -16,11 +16,6 @@ import java.net.URL
 import java.util.Scanner
 import javax.net.ssl.HttpsURLConnection
 
-
-//https://developer.android.com/reference/kotlin/android/widget/Button
-//https://www.geeksforgeeks.org/spinner-in-kotlin/
-//https://developer.android.com/reference/kotlin/android/widget/ListView
-//https://developer.android.com/develop/ui/views/layout/declaring-layout#FillingTheLayout
 class ActivityCurrency : AppCompatActivity() {
 
     private lateinit var binding: ActivitycurrencyBinding
@@ -44,12 +39,16 @@ class ActivityCurrency : AppCompatActivity() {
         binding = ActivitycurrencyBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
+        //disable button by default so that the user cannot search until an api has been called
         disableButtonSearch()
-        fetchData(apiString)
-        modeSelect()
         //hide the button for the second activity so that we cannot progress until the first api has been used
         hideButtonActivity()
+        fetchData(apiString)
+        //select mode for parameter mode or not
+        modeSelect()
+
         //populate the spinner with my countries
+        //code adapted from //https://www.geeksforgeeks.org/spinner-in-kotlin/, 2024
         val selectedCountry = resources.getStringArray(R.array.countries)
         val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, selectedCountry)
         binding.spinner.adapter = spinnerAdapter
@@ -58,12 +57,14 @@ class ActivityCurrency : AppCompatActivity() {
                 userChoice = countries.countryChecker(selectedCountry[position])
                 //created a default position on the spinner so the user has to change it to search
             }
+        //end of adapted code
             override fun onNothingSelected(parent: AdapterView<*>) {
                 Toast.makeText(this@ActivityCurrency, "Please Select a country", Toast.LENGTH_LONG)
                     .show()
             }
         }
         //button to make a request
+        //code adapted from https://developer.android.com/reference/kotlin/android/widget/Button, 2024
         binding.button.setOnClickListener {
             Toast.makeText(this@ActivityCurrency, "Requesting Currency Api", Toast.LENGTH_LONG).show()
             makeRequest()
@@ -108,7 +109,7 @@ class ActivityCurrency : AppCompatActivity() {
                         showButtonActivity()
                     }
                 } else {
-                    updateTextView("error: $responseCode \nTry selecting a country and/or amount to enter")
+                    updateTextView("error: $responseCode \n Try selecting a country and/or amount to enter")
                 }
             } catch (e: IOException) {
                 updateTextView("Unable to retrieve data, Please try again")
@@ -141,7 +142,6 @@ class ActivityCurrency : AppCompatActivity() {
             binding.button.isClickable = false
             binding.buttonSecondActivity.isEnabled = false
             binding.buttonSecondActivity.isClickable = false
-
         }
     }
     private fun enableButtonSearch() {
@@ -152,7 +152,6 @@ class ActivityCurrency : AppCompatActivity() {
             binding.buttonSecondActivity.isClickable = true
         }
     }
-
     private fun makeRequest() {
         if(mode == 1){
             apiString = "https://api.frankfurter.app/latest?base=$userChoice&amount=$userAmount"
@@ -163,7 +162,6 @@ class ActivityCurrency : AppCompatActivity() {
         }
         disableButtonSearch()
         fetchData(apiString)
-
         //adapted from Muncey, 2024
         currencyApi?.let { updateCurrency(it) }
         //end of adapted code
@@ -173,7 +171,6 @@ class ActivityCurrency : AppCompatActivity() {
             Toast.makeText(this, error, Toast.LENGTH_LONG).show()
             enableButtonSearch()
             hideButtonActivity()
-
         }
     }
 

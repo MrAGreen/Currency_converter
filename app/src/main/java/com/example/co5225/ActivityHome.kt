@@ -13,7 +13,6 @@ class ActivityHome : AppCompatActivity() {
         binding = ActivityhomeBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
-
         //mode 1 the user has no parameters to enter and can select any country with an amount of 10 of that currency
         binding.defaultButton.setOnClickListener {
             val intent = Intent(this, ActivityCurrency::class.java)
@@ -26,7 +25,6 @@ class ActivityHome : AppCompatActivity() {
             ActivityCurrency.mode = 2
             startActivity(intent)
         }
-
         //simple dark mode switch for the user to change the theme from light to dark
         //code adapted from https://developer.android.com/develop/ui/views/theming/darktheme, 2024
         binding.DarkMode.setOnClickListener {
