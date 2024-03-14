@@ -3,11 +3,9 @@ package com.example.co5225
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
-import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.co5225.databinding.ActivitycurrencyBinding
@@ -26,11 +24,9 @@ import javax.net.ssl.HttpsURLConnection
 class ActivityCurrency : AppCompatActivity() {
 
     private lateinit var binding: ActivitycurrencyBinding
-    //mode allows the user to choose between searching an amount or having the defualt set to 0
+    //mode allows the user to choose between searching an amount or having the default set to 0
     companion object { var mode = 0 }
-    //simple spinner
-    private lateinit var spinner: Spinner
-    //function turns the spinner position into a valid currency code and saves it as userchoice
+    //function turns the spinner position into a valid currency code and saves it as user choice
     private lateinit var userChoice: String
     //initialise all my variables
     private val countries = Countries()
@@ -48,8 +44,9 @@ class ActivityCurrency : AppCompatActivity() {
         binding = ActivitycurrencyBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
+        disableButtonSearch()
         fetchData(apiString)
-        modeSelect(mode)
+        modeSelect()
         //hide the button for the second activity so that we cannot progress until the first api has been used
         hideButtonActivity()
         //populate the spinner with my countries
@@ -60,13 +57,6 @@ class ActivityCurrency : AppCompatActivity() {
             override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
                 userChoice = countries.countryChecker(selectedCountry[position])
                 //created a default position on the spinner so the user has to change it to search
-                //the toast should not display that they have selected this
-                if(position != 0){
-                Toast.makeText(
-                    this@ActivityCurrency,
-                    getString(R.string.selected_item) + " " +
-                            "" + selectedCountry[position], Toast.LENGTH_SHORT).show()
-                }
             }
             override fun onNothingSelected(parent: AdapterView<*>) {
                 Toast.makeText(this@ActivityCurrency, "Please Select a country", Toast.LENGTH_LONG)
@@ -75,11 +65,13 @@ class ActivityCurrency : AppCompatActivity() {
         }
         //button to make a request
         binding.button.setOnClickListener {
+            Toast.makeText(this@ActivityCurrency, "Requesting Currency Api", Toast.LENGTH_LONG).show()
             makeRequest()
         }
         //button to swap activity
-        binding.buttonSecondActivity.setOnClickListener() {
+        binding.buttonSecondActivity.setOnClickListener {
             val intent = Intent(this, ActivityCrypto::class.java)
+            //need to pass these variables into the second activity in order to link APIs between activity
             intent.putExtra("CurrencyResult", result)
             intent.putExtra("ConversionResult", conversionResult)
             intent.putExtra("UserChoice", userChoice)
@@ -87,8 +79,6 @@ class ActivityCurrency : AppCompatActivity() {
         }
     }
     private fun fetchData(urlString: String) {
-        //hide the button during api search so that the user cannot search again before its completed
-
         Thread {
             try {
                 val url = URL(urlString)
@@ -103,7 +93,6 @@ class ActivityCurrency : AppCompatActivity() {
                     val scanner = Scanner(connection.inputStream).useDelimiter("\\A")
                     val jsonString = if (scanner.hasNext()) scanner.next() else ""
                     val data = JSONObject(jsonString)
-
                     val base = data.getString("base")
                     val date = data.getString("date")
                     currentDate = "Currency API last updated on $date"
@@ -113,15 +102,16 @@ class ActivityCurrency : AppCompatActivity() {
                     defaultTextView(currencyApi!!)
                     result = rates.getDouble("USD")
                     conversionResult = amount
-                    Thread.sleep(10000)
-                    runOnUiThread(){
+                    //Re-enable the buttons upon successful api call
+                    runOnUiThread {
                         enableButtonSearch()
+                        showButtonActivity()
                     }
                 } else {
-                    updateTextView("the server returned an error: $responseCode \nTry selecting a country and/or amount to enter")
+                    updateTextView("error: $responseCode \nTry selecting a country and/or amount to enter")
                 }
             } catch (e: IOException) {
-                updateTextView("Error: $e")
+                updateTextView("Unable to retrieve data, Please try again")
             }
         }.start()
     }
@@ -146,14 +136,20 @@ class ActivityCurrency : AppCompatActivity() {
     }
 
     private fun disableButtonSearch() {
-        runOnUiThread(){
+        runOnUiThread {
+            binding.button.isEnabled = false
             binding.button.isClickable = false
+            binding.buttonSecondActivity.isEnabled = false
+            binding.buttonSecondActivity.isClickable = false
+
         }
     }
-
     private fun enableButtonSearch() {
-        runOnUiThread(){
-        binding.button.isClickable = true
+        runOnUiThread {
+            binding.button.isEnabled = true
+            binding.button.isClickable = true
+            binding.buttonSecondActivity.isEnabled = true
+            binding.buttonSecondActivity.isClickable = true
         }
     }
 
@@ -167,7 +163,6 @@ class ActivityCurrency : AppCompatActivity() {
         }
         disableButtonSearch()
         fetchData(apiString)
-        showButtonActivity()
 
         //adapted from Muncey, 2024
         currencyApi?.let { updateCurrency(it) }
@@ -177,30 +172,32 @@ class ActivityCurrency : AppCompatActivity() {
         runOnUiThread{
             Toast.makeText(this, error, Toast.LENGTH_LONG).show()
             enableButtonSearch()
+            hideButtonActivity()
 
         }
     }
 
     //if user has selected mode 1 to use the app without parameters then we hide the num inputs and text
     //if we want to select mode 2 we bring them back if the user has backed out of mode 1 and wants to use mode 2
-    private fun modeSelect(mode: Int){
-        if(Companion.mode == 1){
-            binding.numInput.visibility = View.INVISIBLE;
+    private fun modeSelect(){
+        if(mode == 1){
+            binding.numInput.visibility = View.INVISIBLE
             binding.enterAmount.visibility = View.INVISIBLE
         }
-        if(Companion.mode == 2){
-            binding.numInput.visibility = View.VISIBLE;
+        if(mode == 2){
+            binding.numInput.visibility = View.VISIBLE
             binding.enterAmount.visibility = View.VISIBLE
         }
     }
 
+    //hiding the button for the second activity so that the user cannot go to it without having variables to compare
     private fun hideButtonActivity() {
-        runOnUiThread(){
+        runOnUiThread {
             binding.buttonSecondActivity.visibility = View.INVISIBLE
         }
     }
     private fun showButtonActivity() {
-        runOnUiThread(){
+        runOnUiThread {
             binding.buttonSecondActivity.visibility = View.VISIBLE
         }
     }

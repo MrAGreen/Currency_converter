@@ -17,10 +17,10 @@
     <string name="mode_two">Mode Two</string>
     <string name="mode_one_allows_you_to_select_a_country_with_a_base_amount_to_convert_of_quot_10_quot_of_whatever_currency_you_select">Mode One allows you to select a country with a base amount to convert of \"10\" of whatever currency you select</string>
     <string name="darkmode">Darkmode</string>
+    <string name="error_could_not_retrieve_data_from_the_api">Error could not retrieve data from the API</string>
+    <string name="enter_an_amount_to_convert">Enter an amount to convert</string>
 
     <string-array name="countries">Countries
-        <item>Please Select a country</item>
-        <item>Albania</item>
         <item>Australia</item>
         <item>Austria</item>
         <item>Belgium</item>

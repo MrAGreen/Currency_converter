@@ -1,9 +1,11 @@
 package com.example.co5225
 
+//noinspection SuspiciousImport
 import android.R
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -12,12 +14,10 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
-import java.math.BigDecimal
-import java.math.RoundingMode
+import java.math.*
 import java.net.URL
 import java.util.Scanner
 import javax.net.ssl.HttpsURLConnection
-import java.math.*
 
 class ActivityCrypto : AppCompatActivity() {
 
@@ -27,12 +27,13 @@ class ActivityCrypto : AppCompatActivity() {
     private var array: MutableList<CryptoApi> = mutableListOf()
     private var selectedPosition: Int = 0
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitycryptoBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
+        hideButton()
+
         if(intent.getDoubleExtra("CurrencyResult", 0.0) != 0.0){
             fetchData2(apiString2)
         }
@@ -44,12 +45,12 @@ class ActivityCrypto : AppCompatActivity() {
         }
 
         binding.CryptoSearch.setOnClickListener {
+            disableButtonSearch()
             onCryptoSearchPressed()
         }
 
-        binding.CryptoArray.setOnItemClickListener() { parent, view, position, id ->
+        binding.CryptoArray.setOnItemClickListener { _, _, position, _ ->
             selectedPosition = position
-
         }
     }
 
@@ -69,6 +70,7 @@ class ActivityCrypto : AppCompatActivity() {
                     val jsonString = if (scanner.hasNext()) scanner.next() else ""
                     val jsonObject = JSONObject(jsonString)
                     val jsonArray = JSONArray(jsonObject.getString("data"))
+
                     for (i in 0..<jsonArray.length()){
                         val data = jsonArray.getJSONObject(i)
                         val id = data.getString("id")
@@ -78,12 +80,18 @@ class ActivityCrypto : AppCompatActivity() {
                         val rateUsdLong = data.getLong("rateUsd")
                         val rateUsd = rateUsdLong.toBigDecimal()
                         cryptoApi = CryptoApi(id,symbol,currencySymbol,type,rateUsd)
-                        if(type == "crypto"){
+                        if(type == "crypto" && (id != "persistence") && (id != "sentinel")) {
                             array.add(cryptoApi!!)
                         }
+
                     }
+                    showButton()
+                    enableButtonSearch()
                     updateListView()
                 } else {
+/*
+                    Something went wrong loading the CryptoCurrency
+*/
                     updateTextView("the server returned an error: $responseCode - Adam")
                 }
             } catch (e: IOException) {
@@ -92,9 +100,6 @@ class ActivityCrypto : AppCompatActivity() {
         }
        thread.start()
     }
-
-    private fun Double.formatter(): String = "%.8f".format(this)
-
 
     private fun updateListView()
     {
@@ -106,6 +111,7 @@ class ActivityCrypto : AppCompatActivity() {
     private fun updateTextView(error: String) {
         runOnUiThread{
             Toast.makeText(this, error, Toast.LENGTH_LONG).show()
+            enableButtonSearch()
         }
     }
     @SuppressLint("SetTextI18n")
@@ -117,31 +123,51 @@ class ActivityCrypto : AppCompatActivity() {
                     toast.show()
                 }
             }
+
             else{
                 val userChoice = intent.getStringExtra("UserChoice")
-                val userAmount = intent.getDoubleExtra("CurrencyResult", 1.0).toBigDecimal()
-                val conversionResult = intent.getDoubleExtra("ConversionResult", 1.0).toBigDecimal()
+                val userAmount = intent.getDoubleExtra("CurrencyResult", 1.0)
+                val conversionResult = intent.getDoubleExtra("ConversionResult", 1.0)
                 val conversion = conversionResult / userAmount
-                val price = array[selectedPosition].rateUsd
-                val scale = 20
-                //https://stackoverflow.com/questions/71542592/kotlin-big-decimal-division-returning-inaccurate-results
-                //When dividing a very tiny number without setting a scale we end up with 0.0000 instead of 0.000000000123123123 for example
-                //cases like this can happen if users currency for example is japanese yen and they wish to buy bitcoin that is worth 60,000
-                //check if divided by 0
-                val amountWorth = userAmount.divide(price, scale, RoundingMode.HALF_EVEN)
-                val amountRequired : BigDecimal =  price * conversion
+                val price = array[selectedPosition].rateUsd.toDouble()
+                val amountWorth = userAmount / price
+                val amountRequired =  price * conversion
                 binding.CryptoResult.text = "With your $conversionResult $userChoice you can purchase $amountWorth " + array[selectedPosition].id
 
                 binding.AmountRequired.text = "You would need $amountRequired $userChoice to purchase a single " +
                         array[selectedPosition].id
-                val conversion1 = conversionResult / userAmount
-
+                enableButtonSearch()
             }
 
-
         } catch (e: JSONException) {
-            Toast.makeText(this, "Can't find a asdasdasdasdasdasdasd in rates", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Can't find in rates", Toast.LENGTH_LONG).show()
         }
-
     }
+
+    private fun disableButtonSearch() {
+        runOnUiThread {
+            binding.CryptoSearch.isEnabled = false
+            binding.CryptoSearch.isClickable = false
+        }
+    }
+
+    private fun enableButtonSearch() {
+        runOnUiThread {
+            binding.CryptoSearch.isEnabled = true
+            binding.CryptoSearch.isClickable = true
+        }
+    }
+
+    private fun hideButton(){
+        runOnUiThread {
+            binding.CryptoSearch.visibility = View.INVISIBLE
+        }
+    }
+
+    private fun showButton(){
+        runOnUiThread {
+            binding.CryptoSearch.visibility = View.VISIBLE
+        }
+    }
+
 }

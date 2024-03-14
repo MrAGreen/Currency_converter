@@ -9,8 +9,8 @@
     <Button
         android:id="@+id/defaultButton"
         android:layout_width="150dp"
-        android:layout_height="0dp"
-        android:layout_marginBottom="45dp"
+        android:layout_height="50dp"
+        android:layout_marginBottom="46dp"
         android:text="@string/mode_one"
         app:layout_constraintBottom_toTopOf="@+id/modeOneInfo"
         app:layout_constraintEnd_toEndOf="parent"
@@ -19,9 +19,10 @@
 
     <TextView
         android:id="@+id/modeOneInfo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="50dp"
+        android:layout_width="300dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="52dp"
+        android:layout_marginBottom="49dp"
         android:text="@string/mode_one_allows_you_to_select_a_country_with_a_base_amount_to_convert_of_quot_10_quot_of_whatever_currency_you_select"
         app:layout_constraintBottom_toTopOf="@+id/parameterButton"
         app:layout_constraintStart_toStartOf="parent"
@@ -30,8 +31,8 @@
     <Button
         android:id="@+id/parameterButton"
         android:layout_width="150dp"
-        android:layout_height="0dp"
-        android:layout_marginBottom="39dp"
+        android:layout_height="50dp"
+        android:layout_marginBottom="40dp"
         android:text="@string/mode_two"
         app:layout_constraintBottom_toTopOf="@+id/ModeTwoInfo"
         app:layout_constraintEnd_toEndOf="parent"
@@ -40,9 +41,10 @@
 
     <TextView
         android:id="@+id/ModeTwoInfo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="227dp"
+        android:layout_width="300dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="52dp"
+        android:layout_marginBottom="226dp"
         android:text="@string/mode_two_allows_you_to_select_a_country_and_choose_the_amount_of_that_currency_you_wish_to_convert"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -53,24 +55,24 @@
         android:id="@+id/Mode"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="118dp"
         android:layout_marginBottom="40dp"
         android:text="@string/please_select_a_mode"
         android:textSize="30sp"
         app:layout_constraintBottom_toTopOf="@+id/defaultButton"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/darkMode" />
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
-        android:id="@+id/darkMode"
+    <Switch
+        android:id="@+id/DarkMode"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
-        android:layout_marginEnd="17dp"
-        android:layout_marginBottom="40dp"
-        android:text="@string/darkmode"
-        app:layout_constraintBottom_toTopOf="@+id/Mode"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:text="Dark mode"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="UseSwitchCompatOrMaterialXml" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
