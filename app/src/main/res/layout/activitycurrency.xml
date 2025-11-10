@@ -12,11 +12,11 @@
         android:id="@+id/button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="1dp"
         android:layout_marginBottom="20dp"
         android:text="@string/button"
         app:layout_constraintBottom_toTopOf="@+id/button_SecondActivity"
-        app:layout_constraintEnd_toEndOf="@+id/usd"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/usd" />
 
     <Button
@@ -37,21 +37,24 @@
         android:layout_marginBottom="28dp"
         android:ems="10"
         android:inputType="text"
+        android:minHeight="48dp"
         app:layout_constraintBottom_toTopOf="@+id/gbp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/enterAmount"
         app:layout_constraintTop_toBottomOf="@+id/enterAmount"
-        tools:text="Enter amount" />
+        tools:text="Enter amount"
+        android:autofillHints=""
+        tools:ignore="LabelFor" />
 
     <TextView
         android:id="@+id/enterAmount"
-        android:layout_width="0dp"
+        android:layout_width="210dp"
         android:layout_height="0dp"
         android:text="@string/enter_an_amount_to_convert"
         app:layout_constraintBottom_toTopOf="@+id/numInput"
-        app:layout_constraintEnd_toEndOf="@+id/numInput"
-        app:layout_constraintStart_toStartOf="@+id/numInput"
-        app:layout_constraintTop_toBottomOf="@+id/spinner" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/spinner"
+        tools:ignore="TextSizeCheck" />
 
     <TextView
         android:id="@+id/usd"
@@ -60,8 +63,8 @@
         android:layout_marginBottom="34dp"
         android:text="@string/usd"
         app:layout_constraintBottom_toTopOf="@+id/button"
-        app:layout_constraintEnd_toEndOf="@+id/numInput"
-        app:layout_constraintStart_toStartOf="@+id/numInput"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/gbp" />
 
     <TextView
@@ -79,7 +82,8 @@
         android:id="@+id/spinner"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="40dp"
+        android:layout_marginBottom="22dp"
+        android:minHeight="48dp"
         app:layout_constraintBottom_toTopOf="@+id/enterAmount"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
@@ -88,29 +92,28 @@
 
     <TextView
         android:id="@+id/Greeting"
-        android:layout_width="0dp"
+        android:layout_width="229dp"
         android:layout_height="0dp"
-        android:layout_marginStart="72dp"
         android:layout_marginTop="59dp"
-        android:layout_marginEnd="72dp"
+        android:layout_marginBottom="18dp"
         android:text="@string/Greeting"
         android:textSize="34sp"
         app:layout_constraintBottom_toTopOf="@+id/spinner"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="TextSizeCheck" />
 
     <TextView
         android:id="@+id/date"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginStart="55dp"
-        android:layout_marginEnd="55dp"
+        android:layout_marginStart="76dp"
+        android:layout_marginEnd="76dp"
         android:layout_marginBottom="29dp"
         android:text="@string/error_could_not_retrieve_data_from_the_api"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/button_SecondActivity" /><![CDATA[
 

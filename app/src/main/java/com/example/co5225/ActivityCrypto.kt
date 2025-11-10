@@ -1,6 +1,5 @@
 package com.example.co5225
 
-//noinspection SuspiciousImport
 import android.R
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -23,9 +22,9 @@ import javax.net.ssl.HttpsURLConnection
 
 class ActivityCrypto : AppCompatActivity() {
 
+
     private lateinit var binding: ActivitycryptoBinding
-    private var cryptoApi: CryptoApi? = null
-    private var apiString2 = "https://api.coincap.io/v2/rates"
+    private var apiString2 = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,cardano,solana,xrp&vs_currencies=usd"
     private var array: MutableList<CryptoApi> = mutableListOf()
     private var selectedPosition: Int = 0
 
@@ -55,8 +54,8 @@ class ActivityCrypto : AppCompatActivity() {
         }
     }
 
-   private fun fetchData2(urlString: String) {
-        val thread = Thread{
+    private fun fetchData2(urlString: String) {
+        val thread = Thread {
             try {
                 val url = URL(urlString)
                 val connection: HttpsURLConnection = url.openConnection() as HttpsURLConnection
@@ -70,35 +69,33 @@ class ActivityCrypto : AppCompatActivity() {
                     val scanner = Scanner(connection.inputStream).useDelimiter("\\A")
                     val jsonString = if (scanner.hasNext()) scanner.next() else ""
                     val jsonObject = JSONObject(jsonString)
-                    val jsonArray = JSONArray(jsonObject.getString("data"))
 
-                    for (i in 0..<jsonArray.length()){
-                        val data = jsonArray.getJSONObject(i)
-                        val id = data.getString("id")
-                        val symbol = data.getString("symbol")
-                        val currencySymbol = data.getString("currencySymbol")
-                        val type = data.getString("type")
-                        val rateUsd = data.getDouble("rateUsd")
-                        cryptoApi = CryptoApi(id,symbol,currencySymbol,type,rateUsd)
-                        //only storing the data that is considered a crypto currency and removing
-                        //two crypto currencies that are so cheap that the data cannot be represented
-                        //within the constraints of my app
-                        if(type == "crypto" && (id != "persistence") && (id != "sentinel")) {
-                            array.add(cryptoApi!!)
-                        }
+                    array.clear() // Clear old data before adding new ones
+
+                    val keys = jsonObject.keys()
+                    while (keys.hasNext()) {
+                        val id = keys.next()
+                        val data = jsonObject.getJSONObject(id)
+                        val rateUsd = data.getDouble("usd")
+
+                        val symbol = id.take(3).uppercase() // Just a guess, you can refine this
+                        val cryptoApi = CryptoApi(id, symbol, id.replaceFirstChar { it.uppercase() }, rateUsd)
+                        array.add(cryptoApi)
                     }
-                    //show button and update everything after a successful api call
+
                     showButton()
                     enableButtonSearch()
                     updateListView()
                 } else {
-                    updateTextView("the server returned an error: $responseCode")
+                    updateTextView("The server returned an error: $responseCode")
                 }
             } catch (e: IOException) {
-                updateTextView("An error occurred retrieving data from the server")
+                updateTextView("An error occurred retrieving data from the server: ${e.message}")
+            } catch (e: JSONException) {
+                updateTextView("JSON parse error: ${e.message}")
             }
         }
-       thread.start()
+        thread.start()
     }
 
     //code adapted from https://developer.android.com/reference/kotlin/android/widget/ListView, 2024
@@ -121,40 +118,55 @@ class ActivityCrypto : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun onCryptoSearchPressed() {
         try {
-            if(intent.getDoubleExtra("CurrencyResult", 0.0) == 0.0){
+            val userAmount = intent.getDoubleExtra("CurrencyResult", 0.0)
+
+            if (userAmount == 0.0) {
                 runOnUiThread {
-                    val toast = Toast.makeText(this, "Please Select a country or amount from the previous page", Toast.LENGTH_LONG)
-                    toast.show()
+                    Toast.makeText(
+                        this,
+                        "Please select a country or amount from the previous page",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
+                return
             }
 
-            else{
-                // name of users choice from first API
-                val userChoice = intent.getStringExtra("UserChoice")
-                // value of users choice from first API after being converted to USD
-                val userAmount = intent.getDoubleExtra("CurrencyResult", 1.0)
-                // amount of users choice from first API
-                val conversionResult = intent.getDoubleExtra("ConversionResult", 1.0)
-                // conversion rate of users choice to USD by diving them.
-                val conversion = conversionResult / userAmount
-                // storing the crypto price as a double
-                val price = array[selectedPosition].rateUsd
-                // the amount each of each crypto available to buy is gotten by diving the users amount by the price
-                val amountWorth = userAmount / price
-                // the amount required to purchase one crypto token/coin etc is the price times the conversion amount
-                val amountRequired =  price * conversion
-                // the following string states for example 10 euros will be worth 0.5 crypto coin
-                binding.CryptoResult.text = "With your $conversionResult $userChoice you can purchase $amountWorth " + array[selectedPosition].id
-                // the following string states for example you would need 20 euros for a single crypto coin
-                binding.AmountRequired.text = "You would need $amountRequired $userChoice to purchase a single " +
-                        array[selectedPosition].id
-                enableButtonSearch()
-            }
+            // Get user data from intent
+            val userChoice = intent.getStringExtra("UserChoice") ?: "USD"
+            val conversionResult = intent.getDoubleExtra("ConversionResult", 1.0)
+
+            // Calculate conversion rate
+            val conversion = conversionResult / userAmount
+
+            // Get selected crypto data
+            val crypto = array[selectedPosition]
+            val price = crypto.rateUsd
+
+            // Calculate amounts
+            val amountWorth = userAmount / price
+            val amountRequired = price * conversion
+
+            // Formatter for 2 decimal places with commas
+            val formatter = java.text.DecimalFormat("#,##0.00")
+
+            // Format numbers
+            val formattedConversionResult = formatter.format(conversionResult)
+            val formattedAmountWorth = formatter.format(amountWorth)
+            val formattedAmountRequired = formatter.format(amountRequired)
+
+            // Update UI
+            binding.CryptoResult.text =
+                "With your $formattedConversionResult $userChoice you can purchase $formattedAmountWorth ${crypto.id}"
+            binding.AmountRequired.text =
+                "You would need $formattedAmountRequired $userChoice to purchase a single ${crypto.id}"
+
+            enableButtonSearch()
 
         } catch (e: JSONException) {
             Toast.makeText(this, "Something went wrong, please try again", Toast.LENGTH_LONG).show()
         }
     }
+
 
     private fun disableButtonSearch() {
         runOnUiThread {
